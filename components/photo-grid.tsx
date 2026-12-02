@@ -7,7 +7,7 @@ export function PhotoGrid({ photos, priority = 0 }: { photos: Photo[]; priority?
   return (
     <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
       {photos.map((p, i) => (
-        <Link key={p.slug} href={`/foto/${p.slug}`} scroll={false} className="group relative block break-inside-avoid overflow-hidden">
+        <Link key={p.slug} href={`/foto/${p.slug}`} prefetch scroll={false} className="group relative block break-inside-avoid overflow-hidden">
           <Image
             src={p.src}
             alt={p.alt}

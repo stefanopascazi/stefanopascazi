@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { KeyNav } from "@/components/key-nav";
 import { exifLine, getPhoto, neighbours, photos, series } from "@/lib/photos";
 
@@ -23,7 +24,16 @@ export async function generateMetadata({ params }: PageProps<"/foto/[slug]">): P
 const fmtDate = (d?: string) =>
   d ? new Date(d).toLocaleDateString("it-IT", { month: "long", year: "numeric" }) : undefined;
 
-export default async function PhotoPage({ params }: PageProps<"/foto/[slug]">) {
+// params letti dentro <Suspense> (validazione instant navigation)
+export default function PhotoPage({ params }: PageProps<"/foto/[slug]">) {
+  return (
+    <Suspense fallback={<div className="min-h-[100svh]" />}>
+      <PhotoContent params={params} />
+    </Suspense>
+  );
+}
+
+async function PhotoContent({ params }: Pick<PageProps<"/foto/[slug]">, "params">) {
   const { slug } = await params;
   const p = getPhoto(slug);
   if (!p) notFound();
