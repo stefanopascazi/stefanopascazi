@@ -41,7 +41,8 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <header className="fixed inset-x-0 top-0 z-40 mix-blend-difference text-white">
+        {/* Sfondo semitrasparente + blur: nome e menu restano leggibili sopra le foto */}
+        <header className="fixed inset-x-0 top-0 z-40 border-b border-white/5 bg-background/70 text-foreground backdrop-blur-md">
           <div className="mx-auto flex max-w-[1600px] items-baseline justify-between px-5 py-5 sm:px-10">
             <Link href="/" className="font-serif text-2xl leading-none tracking-tight">
               Stefano Pascazi

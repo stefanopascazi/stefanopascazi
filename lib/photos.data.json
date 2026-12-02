@@ -333,6 +333,8 @@
     "mono": true,
     "exif": {
       "camera": "Canon EOS R",
+      "lens": "Canon FD 28mm f/2.8 S.S.C.",
+      "focal": "28mm",
       "shutter": "1/250s",
       "iso": "ISO 6400",
       "date": "2026-10-17"
@@ -348,6 +350,8 @@
     "mono": true,
     "exif": {
       "camera": "Canon EOS R",
+      "lens": "Canon FD 28mm f/2.8 S.S.C.",
+      "focal": "28mm",
       "shutter": "1/250s",
       "iso": "ISO 160",
       "date": "2026-10-17"
@@ -363,6 +367,8 @@
     "mono": false,
     "exif": {
       "camera": "Canon EOS R",
+      "lens": "Canon FD 28mm f/2.8 S.S.C.",
+      "focal": "28mm",
       "shutter": "30s",
       "iso": "ISO 100",
       "date": "2026-10-18"
@@ -378,6 +384,8 @@
     "mono": true,
     "exif": {
       "camera": "Canon EOS R",
+      "lens": "Canon FD 28mm f/2.8 S.S.C.",
+      "focal": "28mm",
       "shutter": "1/200s",
       "iso": "ISO 100",
       "date": "2026-10-20"
@@ -393,6 +401,8 @@
     "mono": true,
     "exif": {
       "camera": "Canon EOS R",
+      "lens": "Canon FD 28mm f/2.8 S.S.C.",
+      "focal": "28mm",
       "shutter": "1/250s",
       "iso": "ISO 5000",
       "date": "2026-11-15"
@@ -408,6 +418,8 @@
     "mono": true,
     "exif": {
       "camera": "Canon EOS R",
+      "lens": "Canon FD 28mm f/2.8 S.S.C.",
+      "focal": "28mm",
       "shutter": "1/125s",
       "iso": "ISO 12800",
       "date": "2025-12-26"

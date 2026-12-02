@@ -54,6 +54,10 @@ function parseExif(buf) {
   }
 }
 
+// Obiettivo manuale senza contatti: non scrive EXIF, quindi niente obiettivo né diaframma.
+// Se mancano entrambi, lo scatto è stato fatto con questo.
+const MANUAL_LENS = { lens: "Canon FD 28mm f/2.8 S.S.C.", focal: 28 };
+
 const fmtShutter = (t) => (!t ? undefined : t >= 1 ? `${+t.toFixed(1)}s` : `1/${Math.round(1 / t)}s`);
 
 await mkdir(OUT, { recursive: true });
@@ -67,6 +71,7 @@ for (const file of files) {
   const img = sharp(path.join(SRC, file)).rotate();
   const meta = await sharp(path.join(SRC, file)).metadata();
   const exif = parseExif(meta.exif);
+  if (!exif.lens && !exif.fNumber) Object.assign(exif, MANUAL_LENS);
 
   const info = await img
     .clone()

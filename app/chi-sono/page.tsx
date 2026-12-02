@@ -118,13 +118,17 @@ export default function AboutPage() {
             <h2 className="mb-3 font-serif text-2xl">Obiettivi</h2>
             <ul className="space-y-1 font-mono text-sm text-foreground/80">
               {lenses.map((l) => (
-                <li key={l}>{l}</li>
+                <li key={l}>
+                  {l}
+                  {/* L'FD è manuale: nessun dato EXIF */}
+                  {l.startsWith("FD ") && <span className="text-muted"> · manuale</span>}
+                </li>
               ))}
             </ul>
           </div>
         </div>
         <div className="md:col-span-3">
-          <p className="text-xs uppercase tracking-[0.3em] text-muted">Contatti</p>
+          {site.social.email && <p className="text-xs uppercase tracking-[0.3em] text-muted">Contatti</p>}
           {site.social.email && (
             <p className="mt-3 text-foreground/80">
               Per collaborazioni o due chiacchiere sulla fotografia scrivimi a{" "}
