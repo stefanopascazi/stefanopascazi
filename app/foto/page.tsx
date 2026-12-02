@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { PhotoGrid } from "@/components/photo-grid";
 import { SeriesNav } from "@/components/series-nav";
 import { photos } from "@/lib/photos";
+import { og } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Archivio",
   description: "Tutte le fotografie di Stefano Pascazi: strada, volti, luoghi e silenzi in bianco e nero.",
+  alternates: { canonical: "/foto" },
+  openGraph: og({ url: "/foto", images: [{ url: "/photos/r-j6a2363.jpg", width: 1707, height: 2560 }] }),
 };
 
 export default function ArchivePage() {

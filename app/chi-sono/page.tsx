@@ -2,13 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { colorPortrait, photos, portrait } from "@/lib/photos";
+import { JsonLd, og, person } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Chi sono",
   description:
     "Stefano Pascazi: nato a Roma nel 1980, sviluppatore senior in Romagna e fotografo per passione.",
-  openGraph: { images: [{ url: portrait.src, width: portrait.width, height: portrait.height }] },
+  alternates: { canonical: "/chi-sono" },
+  openGraph: og({
+    type: "profile",
+    url: "/chi-sono",
+    images: [{ url: portrait.src, width: portrait.width, height: portrait.height }],
+  }),
 };
 
 // Attrezzatura ricavata dagli EXIF, ordinata per numero di scatti
@@ -32,6 +38,7 @@ export default function AboutPage() {
 
   return (
     <div className="mx-auto max-w-[1600px] px-5 pb-28 pt-32 sm:px-10">
+      <JsonLd data={{ "@type": "ProfilePage", mainEntity: person }} />
       {/* Apertura */}
       <section className="rise grid gap-10 md:grid-cols-12">
         <div className="md:col-span-5">

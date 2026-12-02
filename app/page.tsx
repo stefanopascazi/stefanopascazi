@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PhotoGrid } from "@/components/photo-grid";
+import { JsonLd, person, website } from "@/lib/seo";
 import { getPhoto, getSeries, photos, portrait, series, type SeriesId } from "@/lib/photos";
 
 const hero = getPhoto("senza-titolo-5296")!;
@@ -10,6 +11,7 @@ export default function Home() {
 
   return (
     <>
+      <JsonLd data={[person, website]} />
       {/* Hero a tutto schermo */}
       <section className="relative h-[100svh] min-h-[560px] w-full overflow-hidden">
         <Image
@@ -25,7 +27,7 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/10 to-black/30" />
         <div className="rise absolute inset-x-0 bottom-0 mx-auto max-w-[1600px] px-5 pb-14 sm:px-10 sm:pb-20">
-          <p className="mb-4 text-xs uppercase tracking-[0.3em] text-white/70">Fotografia · Bianco e nero</p>
+          <p className="mb-4 text-xs uppercase tracking-[0.3em] text-white/70">Stefano Pascazi · Fotografia in bianco e nero</p>
           <h1 className="max-w-4xl font-serif text-5xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
             Guardare la luce,
             <br />

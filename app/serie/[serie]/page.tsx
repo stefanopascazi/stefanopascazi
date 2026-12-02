@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PhotoGrid } from "@/components/photo-grid";
 import { SeriesNav } from "@/components/series-nav";
 import { getSeries, isSeriesId, series } from "@/lib/photos";
+import { og } from "@/lib/seo";
 
 export function generateStaticParams() {
   return Object.keys(series).map((serie) => ({ serie }));
@@ -12,7 +13,16 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/serie/[serie]">): Promise<Metadata> {
   const { serie } = await params;
   if (!isSeriesId(serie)) return {};
-  return { title: series[serie].title, description: series[serie].intro };
+  const cover = getSeries(serie)[0];
+  return {
+    title: `${series[serie].title} — serie fotografica`,
+    description: `${series[serie].intro} Fotografie in bianco e nero di Stefano Pascazi.`,
+    alternates: { canonical: `/serie/${serie}` },
+    openGraph: og({
+      url: `/serie/${serie}`,
+      images: [{ url: cover.src, width: cover.width, height: cover.height, alt: cover.alt }],
+    }),
+  };
 }
 
 // params letti dentro <Suspense> (validazione instant navigation)

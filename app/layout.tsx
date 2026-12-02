@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
+import { og } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -18,11 +19,21 @@ export const metadata: Metadata = {
   title: { default: `${site.name} — ${site.tagline}`, template: `%s — ${site.name}` },
   description: site.description,
   authors: [{ name: site.name, url: site.url }],
-  openGraph: {
-    type: "website",
-    locale: "it_IT",
-    siteName: site.name,
-    images: [{ url: "/photos/senza-titolo-5296.jpg", width: 2560, height: 1440 }],
+  alternates: { canonical: "/" },
+  openGraph: og({ images: [{ url: "/photos/senza-titolo-5296.jpg", width: 2560, height: 1440 }] }),
+  twitter: { card: "summary_large_image" },
+  // Anteprime grandi in Google Immagini/Discover
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  // Codici di verifica (Vercel → Environment Variables); se assenti nessun tag
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+      : undefined,
   },
 };
 
@@ -66,6 +77,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
             <span className="flex gap-6">
               {site.social.instagram && <a href={site.social.instagram} className="hover:text-foreground">Instagram</a>}
               {site.social.youtube && <a href={site.social.youtube} className="hover:text-foreground">YouTube</a>}
+              {site.social.github && <a href={site.social.github} className="hover:text-foreground">GitHub</a>}
               {site.social.email && <a href={`mailto:${site.social.email}`} className="hover:text-foreground">Email</a>}
               <span>stefanopascazi.it</span>
             </span>

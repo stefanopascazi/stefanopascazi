@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { KeyNav } from "@/components/key-nav";
 import { exifLine, getPhoto, neighbours, photos, series } from "@/lib/photos";
+import { imageObject, JsonLd, og } from "@/lib/seo";
 
 export function generateStaticParams() {
   return photos.map((p) => ({ slug: p.slug }));
@@ -15,9 +16,14 @@ export async function generateMetadata({ params }: PageProps<"/foto/[slug]">): P
   const p = getPhoto(slug);
   if (!p) return {};
   return {
-    title: p.title,
-    description: p.alt,
-    openGraph: { images: [{ url: p.src, width: p.width, height: p.height, alt: p.alt }] },
+    title: `${p.title} — ${series[p.series].title}`,
+    description: `${p.alt}. Fotografia in bianco e nero di Stefano Pascazi, serie ${series[p.series].title}.`,
+    alternates: { canonical: `/foto/${p.slug}` },
+    openGraph: og({
+      type: "article",
+      url: `/foto/${p.slug}`,
+      images: [{ url: p.src, width: p.width, height: p.height, alt: p.alt }],
+    }),
   };
 }
 
@@ -42,6 +48,7 @@ async function PhotoContent({ params }: Pick<PageProps<"/foto/[slug]">, "params"
 
   return (
     <article className="mx-auto max-w-[1600px] px-5 pb-20 pt-24 sm:px-10">
+      <JsonLd data={imageObject(p)} />
       <KeyNav prev={`/foto/${prev.slug}`} next={`/foto/${next.slug}`} back="/foto" />
 
       {/* Foto: occupa l'altezza disponibile senza tagli */}
