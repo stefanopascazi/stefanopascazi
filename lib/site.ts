@@ -6,7 +6,8 @@ export const site = {
   description:
     "Stefano Pascazi, sviluppatore di professione e fotografo per passione. Fotografia di strada, ritratti e luoghi in bianco e nero.",
   social: {
-    instagram: "", // es. "https://instagram.com/..."
-    email: "", // es. "ciao@stefanopascazi.it"
+    instagram: "https://www.instagram.com/stefano.pascazi.photo/", // es. "https://instagram.com/..."
+    email: "stefanopascazi@gmail.com", // es. "ciao@stefanopascazi.it"
+    youtube: "https://www.youtube.com/@press-startlab", // es. "https://youtube.com/..."
   },
 };
