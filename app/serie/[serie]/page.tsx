@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { PhotoGrid } from "@/components/photo-grid";
+import { SeriesNav } from "@/components/series-nav";
+import { getSeries, isSeriesId, series } from "@/lib/photos";
+
+export function generateStaticParams() {
+  return Object.keys(series).map((serie) => ({ serie }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/serie/[serie]">): Promise<Metadata> {
+  const { serie } = await params;
+  if (!isSeriesId(serie)) return {};
+  return { title: series[serie].title, description: series[serie].intro };
+}
+
+export default async function SeriesPage({ params }: PageProps<"/serie/[serie]">) {
+  const { serie } = await params;
+  if (!isSeriesId(serie)) notFound();
+  const items = getSeries(serie);
+
+  return (
+    <div className="mx-auto max-w-[1600px] px-5 pb-28 pt-32 sm:px-10">
+      <header className="rise mb-12 grid gap-8 md:grid-cols-12">
+        <div className="md:col-span-7">
+          <p className="mb-3 text-xs uppercase tracking-[0.3em] text-muted">Serie · {items.length} foto</p>
+          <h1 className="font-serif text-6xl tracking-tight sm:text-8xl">{series[serie].title}</h1>
+        </div>
+        <p className="self-end font-serif text-2xl leading-snug text-foreground/80 md:col-span-5">
+          {series[serie].intro}
+        </p>
+      </header>
+      <div className="mb-10">
+        <SeriesNav active={serie} />
+      </div>
+      <PhotoGrid photos={items} priority={3} />
+    </div>
+  );
+}
