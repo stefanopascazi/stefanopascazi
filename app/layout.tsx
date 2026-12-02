@@ -34,7 +34,7 @@ const nav = [
   { href: "/chi-sono", label: "Chi sono" },
 ] as const;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html
       lang="it"
@@ -57,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
 
         <main className="flex-1">{children}</main>
+        {modal}
 
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-[1600px] flex-col gap-2 px-5 py-8 text-xs uppercase tracking-[0.18em] text-muted sm:flex-row sm:justify-between sm:px-10">

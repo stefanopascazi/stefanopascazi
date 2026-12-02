@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ViewTransition } from "react";
 import { KeyNav } from "@/components/key-nav";
 import { exifLine, getPhoto, neighbours, photos, series } from "@/lib/photos";
 
@@ -37,20 +36,18 @@ export default async function PhotoPage({ params }: PageProps<"/foto/[slug]">) {
 
       {/* Foto: occupa l'altezza disponibile senza tagli */}
       <div className="flex justify-center">
-        <ViewTransition name={`photo-${p.slug}`} share="morph" default="none">
-          <Image
-            src={p.src}
-            alt={p.alt}
-            width={p.width}
-            height={p.height}
-            quality={90}
-            preload
-            placeholder="blur"
-            blurDataURL={p.blurDataURL}
-            sizes={portraitOrientation ? "(min-width: 768px) 60vh, 100vw" : "(min-width: 1600px) 1520px, 100vw"}
-            className="h-auto max-h-[calc(100svh-9rem)] w-auto max-w-full object-contain"
-          />
-        </ViewTransition>
+        <Image
+          src={p.src}
+          alt={p.alt}
+          width={p.width}
+          height={p.height}
+          quality={90}
+          preload
+          placeholder="blur"
+          blurDataURL={p.blurDataURL}
+          sizes={portraitOrientation ? "(min-width: 768px) 60vh, 100vw" : "(min-width: 1600px) 1520px, 100vw"}
+          className="h-auto max-h-[calc(100svh-9rem)] w-auto max-w-full object-contain"
+        />
       </div>
 
       {/* Didascalia + navigazione */}

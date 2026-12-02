@@ -32,18 +32,14 @@ body {
   color: var(--background);
 }
 
-/* Morph foto griglia → dettaglio */
-::view-transition-group(.morph) {
-  animation-duration: 450ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-::view-transition-image-pair(.morph) {
-  animation-name: via-blur;
-}
-@keyframes via-blur {
-  30% {
-    filter: blur(3px);
+/* Overlay e foto in dissolvenza */
+@keyframes fade {
+  from {
+    opacity: 0;
   }
+}
+.fade-in {
+  animation: fade 300ms ease-out both;
 }
 
 /* Comparsa graduale delle sezioni */
