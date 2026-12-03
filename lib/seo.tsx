@@ -1,44 +1,48 @@
 // Utility SEO: Open Graph comune e dati strutturati (JSON-LD, schema.org).
 import type { Metadata } from "next";
 import { portrait, type Photo } from "./photos";
-import { site } from "./site";
+import { site, siteUrl, sites, type SiteKey } from "./site";
 
-const abs = (path: string) => new URL(path, site.url).toString();
+const photoUrl = (path: string) => siteUrl("photography", path);
 
 // Next unisce openGraph in modo superficiale: ogni pagina riparte da qui
-export const og = (extra: NonNullable<Metadata["openGraph"]> = {}): Metadata["openGraph"] => ({
+export const og = (
+  extra: NonNullable<Metadata["openGraph"]> = {},
+  siteName: string = site.name,
+): Metadata["openGraph"] => ({
   type: "website",
   locale: "it_IT",
-  siteName: site.name,
+  siteName,
   ...extra,
 });
 
+// Persona unica, con @id sull'hub: i sottodomini la richiamano
 export const person = {
   "@type": "Person",
   "@id": `${site.url}/#person`,
   name: site.name,
   url: site.url,
-  image: abs(portrait.src),
+  image: photoUrl(portrait.src),
   jobTitle: "Senior Software Developer",
   description: site.description,
-  knowsAbout: ["Fotografia", "Fotografia di strada", "Ritratto", "Fotografia in bianco e nero", "Sviluppo software"],
+  knowsAbout: ["Sviluppo software", "Fotografia in bianco e nero", "Fotografia di strada", "Picchiaduro"],
   sameAs: [site.social.instagram, site.social.youtube, site.social.github].filter(Boolean),
 };
 
-export const website = {
+export const website = (key?: SiteKey) => ({
   "@type": "WebSite",
-  "@id": `${site.url}/#website`,
-  name: site.name,
-  url: site.url,
+  "@id": `${siteUrl(key)}/#website`,
+  name: key ? `${site.name} ${sites[key].name}` : site.name,
+  url: siteUrl(key),
   inLanguage: "it-IT",
   publisher: { "@id": person["@id"] },
-};
+});
 
 // Metadati immagine usati da Google Immagini (autore, crediti, copyright)
 export const imageObject = (p: Photo) => ({
   "@type": "ImageObject",
-  contentUrl: abs(p.src),
-  url: abs(`/foto/${p.slug}`),
+  contentUrl: photoUrl(p.src),
+  url: photoUrl(`/foto/${p.slug}`),
   name: p.title,
   description: p.alt,
   width: p.width,
@@ -57,7 +61,7 @@ export function JsonLd({ data }: { data: Record<string, unknown> | Record<string
     <script
       type="application/ld+json"
       // "<" escapato per evitare chiusure premature dello script
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\\u003c") }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\u003c") }}
     />
   );
 }

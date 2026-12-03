@@ -115,7 +115,7 @@ export default function AboutPage() {
         <div className="grid gap-8 sm:grid-cols-2 md:col-span-6">
           <div>
             <h2 className="mb-3 font-serif text-2xl">Corpi</h2>
-            <ul className="space-y-1 font-mono text-sm text-foreground/80">
+            <ul className="space-y-1 break-words font-mono text-sm text-foreground/80">
               {cameras.map((c) => (
                 <li key={c}>{c}</li>
               ))}
@@ -123,7 +123,7 @@ export default function AboutPage() {
           </div>
           <div>
             <h2 className="mb-3 font-serif text-2xl">Obiettivi</h2>
-            <ul className="space-y-1 font-mono text-sm text-foreground/80">
+            <ul className="space-y-1 break-words font-mono text-sm text-foreground/80">
               {lenses.map((l) => (
                 <li key={l}>
                   {l}

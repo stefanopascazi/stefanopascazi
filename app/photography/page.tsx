@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PhotoGrid } from "@/components/photo-grid";
+import { PhotoGrid } from "@/components/photography/photo-grid";
 import { JsonLd, person, website } from "@/lib/seo";
 import { getPhoto, getSeries, photos, portrait, series, type SeriesId } from "@/lib/photos";
 
@@ -11,7 +11,7 @@ export default function Home() {
 
   return (
     <>
-      <JsonLd data={[person, website]} />
+      <JsonLd data={[person, website("photography")]} />
       {/* Hero a tutto schermo */}
       <section className="relative h-[100svh] min-h-[560px] w-full overflow-hidden">
         <Image
@@ -55,7 +55,7 @@ export default function Home() {
 
       {/* Selezione */}
       <section className="mx-auto max-w-[1600px] px-5 sm:px-10">
-        <div className="mb-10 flex items-end justify-between border-t border-line pt-6">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t border-line pt-6">
           <h2 className="font-serif text-4xl sm:text-5xl">Selezione</h2>
           <Link href="/foto" className="text-sm uppercase tracking-[0.2em] text-muted hover:text-foreground">
             Archivio completo ({photos.length}) →

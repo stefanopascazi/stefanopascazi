@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PhotoModal } from "@/components/photo-modal";
+import { PhotoModal } from "@/components/photography/photo-modal";
 import { exifLine, getPhoto, neighbours, photos, series } from "@/lib/photos";
 
 // Foto aperta dalla lista: overlay sopra la pagina corrente.
@@ -11,15 +11,15 @@ export function generateStaticParams() {
 }
 
 // params letti dentro <Suspense>: la navigazione mostra subito il fondo dell'overlay
-export default function PhotoModalPage({ params }: PageProps<"/foto/[slug]">) {
+export default function PhotoModalPage({ params }: PageProps<"/photography/foto/[slug]">) {
   return (
-    <Suspense fallback={<div className="fixed inset-0 z-50 bg-black/95" />}>
+    <Suspense fallback={<div className="fixed inset-0 z-50 bg-black" />}>
       <PhotoModalContent params={params} />
     </Suspense>
   );
 }
 
-async function PhotoModalContent({ params }: Pick<PageProps<"/foto/[slug]">, "params">) {
+async function PhotoModalContent({ params }: Pick<PageProps<"/photography/foto/[slug]">, "params">) {
   const { slug } = await params;
   const p = getPhoto(slug);
   if (!p) notFound();
@@ -27,6 +27,7 @@ async function PhotoModalContent({ params }: Pick<PageProps<"/foto/[slug]">, "pa
 
   return (
     <PhotoModal
+      href={`/foto/${p.slug}`}
       prev={`/foto/${prev.slug}`}
       next={`/foto/${next.slug}`}
       label={p.title}

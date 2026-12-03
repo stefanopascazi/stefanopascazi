@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { KeyNav } from "@/components/key-nav";
+import { KeyNav } from "@/components/photography/key-nav";
 import { exifLine, getPhoto, neighbours, photos, series } from "@/lib/photos";
 import { imageObject, JsonLd, og } from "@/lib/seo";
 
@@ -11,7 +11,7 @@ export function generateStaticParams() {
   return photos.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/foto/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/photography/foto/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const p = getPhoto(slug);
   if (!p) return {};
@@ -31,7 +31,7 @@ const fmtDate = (d?: string) =>
   d ? new Date(d).toLocaleDateString("it-IT", { month: "long", year: "numeric" }) : undefined;
 
 // params letti dentro <Suspense> (validazione instant navigation)
-export default function PhotoPage({ params }: PageProps<"/foto/[slug]">) {
+export default function PhotoPage({ params }: PageProps<"/photography/foto/[slug]">) {
   return (
     <Suspense fallback={<div className="min-h-[100svh]" />}>
       <PhotoContent params={params} />
@@ -39,7 +39,7 @@ export default function PhotoPage({ params }: PageProps<"/foto/[slug]">) {
   );
 }
 
-async function PhotoContent({ params }: Pick<PageProps<"/foto/[slug]">, "params">) {
+async function PhotoContent({ params }: Pick<PageProps<"/photography/foto/[slug]">, "params">) {
   const { slug } = await params;
   const p = getPhoto(slug);
   if (!p) notFound();
@@ -52,7 +52,7 @@ async function PhotoContent({ params }: Pick<PageProps<"/foto/[slug]">, "params"
       <KeyNav prev={`/foto/${prev.slug}`} next={`/foto/${next.slug}`} back="/foto" />
 
       {/* Foto: occupa l'altezza disponibile senza tagli */}
-      <div className="flex justify-center">
+      <div className="flex min-w-0 justify-center">
         <Image
           src={p.src}
           alt={p.alt}
@@ -63,7 +63,7 @@ async function PhotoContent({ params }: Pick<PageProps<"/foto/[slug]">, "params"
           placeholder="blur"
           blurDataURL={p.blurDataURL}
           sizes={portraitOrientation ? "(min-width: 768px) 60vh, 100vw" : "(min-width: 1600px) 1520px, 100vw"}
-          className="h-auto max-h-[calc(100svh-9rem)] w-auto max-w-full object-contain"
+          className="h-auto max-h-[calc(100svh-9rem)] w-auto min-w-0 max-w-full object-contain"
         />
       </div>
 
@@ -76,11 +76,11 @@ async function PhotoContent({ params }: Pick<PageProps<"/foto/[slug]">, "params"
           >
             {series[p.series].title} · {String(p.index + 1).padStart(2, "0")}/{photos.length}
           </Link>
-          <h1 className="mt-2 font-serif text-5xl tracking-tight sm:text-6xl">{p.title}</h1>
+          <h1 className="mt-2 font-serif text-5xl tracking-tight break-words sm:text-6xl">{p.title}</h1>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">{p.alt}.</p>
         </div>
 
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 self-start font-mono text-xs text-muted md:col-span-4">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 self-start font-mono text-xs text-muted md:col-span-4">
           {p.exif.camera && (
             <>
               <dt className="uppercase tracking-widest">Fotocamera</dt>
@@ -107,11 +107,11 @@ async function PhotoContent({ params }: Pick<PageProps<"/foto/[slug]">, "params"
           )}
         </dl>
 
-        <nav className="flex items-start justify-between gap-4 text-sm uppercase tracking-[0.2em] md:col-span-2 md:flex-col md:items-end">
-          <Link href={`/foto/${prev.slug}`} scroll={false} className="text-muted hover:text-foreground">
+        <nav className="flex min-w-0 items-start justify-between gap-4 text-sm uppercase tracking-[0.2em] md:col-span-2 md:flex-col md:items-end">
+          <Link href={`/foto/${prev.slug}`} scroll={false} className="min-w-0 truncate text-muted hover:text-foreground">
             ← {prev.title}
           </Link>
-          <Link href={`/foto/${next.slug}`} scroll={false} className="text-muted hover:text-foreground">
+          <Link href={`/foto/${next.slug}`} scroll={false} className="min-w-0 truncate text-right text-muted hover:text-foreground">
             {next.title} →
           </Link>
         </nav>

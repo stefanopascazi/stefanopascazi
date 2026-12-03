@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { PhotoGrid } from "@/components/photo-grid";
-import { SeriesNav } from "@/components/series-nav";
+import { PhotoGrid } from "@/components/photography/photo-grid";
+import { SeriesNav } from "@/components/photography/series-nav";
 import { photos } from "@/lib/photos";
 import { og } from "@/lib/seo";
 

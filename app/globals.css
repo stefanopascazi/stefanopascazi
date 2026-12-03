@@ -5,6 +5,26 @@
   --foreground: #ecebe6;
   --muted: #8a8983;
   --line: #262624;
+  --accent: #ecebe6;
+  --accent-2: #8a8983;
+}
+
+/* Temi per sito (data-site su <html>) */
+[data-site="dev"] {
+  --background: #0a0c0b;
+  --foreground: #e4ebe6;
+  --muted: #7f8c84;
+  --line: #1e2521;
+  --accent: #5eead4;
+  --accent-2: #a3e635;
+}
+[data-site="lab"] {
+  --background: #09080f;
+  --foreground: #f4f2ff;
+  --muted: #8e8aa9;
+  --line: #25213a;
+  --accent: #ff2e63;
+  --accent-2: #ffd23f;
 }
 
 @theme inline {
@@ -12,9 +32,12 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
   --font-sans: var(--font-geist-sans);
   --font-serif: var(--font-serif);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
 }
 
 html {

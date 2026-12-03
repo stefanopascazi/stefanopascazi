@@ -1,0 +1,97 @@
+// Contenuti di pressstartlab.<dominio>: calendario live, video e giochi.
+import { cacheLife } from "next/cache";
+
+// ID canale YouTube (inizia con "UC..."): se impostato, gli ultimi video arrivano da soli dal feed RSS.
+// Lo trovi in YouTube Studio → Impostazioni → Canale → Impostazioni avanzate.
+export const youtubeChannelId = "";
+export const channelUrl = "https://www.youtube.com/@press-startlab";
+
+export type Game = { id: string; name: string; short: string };
+export const games: Game[] = [
+  { id: "sf6", name: "Street Fighter 6", short: "SF6" },
+  { id: "sf4", name: "Street Fighter IV", short: "SFIV" },
+  { id: "kof", name: "The King of Fighters", short: "KOF" },
+  { id: "ff", name: "Fatal Fury", short: "FF" },
+];
+type GameId = (typeof games)[number]["id"];
+
+// Live in programma. date in ISO con fuso: "2026-12-12T21:30:00+01:00"
+export type Live = { date: string; title: string; game: GameId; durationMin?: number; url?: string };
+export const schedule: Live[] = [
+  // { date: "2026-12-12T21:30:00+01:00", title: "Ranked SF6: verso Master", game: "sf6", durationMin: 120 },
+];
+
+// Video pubblicati. id = la parte dopo "v=" (o dopo /shorts/) nell'URL YouTube.
+export type VideoKind = "live" | "short" | "video";
+export type Video = { id: string; title: string; kind: VideoKind; date: string; game?: GameId };
+export const videos: Video[] = [
+  // { id: "dQw4w9WgXcQ", title: "Live #1 — SF6 ranked", kind: "live", date: "2026-11-20", game: "sf6" },
+];
+
+export const gameName = (id?: string) => games.find((g) => g.id === id)?.short;
+export const thumb = (v: Video) => `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+export const watchUrl = (v: Video) =>
+  v.kind === "short" ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`;
+
+// Ultimi video dal feed RSS del canale (gli short si riconoscono dal link /shorts/)
+async function feed(): Promise<Video[]> {
+  if (!youtubeChannelId) return [];
+  try {
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${youtubeChannelId}`);
+    if (!res.ok) return [];
+    const xml = await res.text();
+    return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => {
+      const pick = (re: RegExp) => e.match(re)?.[1] ?? "";
+      const title = pick(/<title>([\s\S]*?)<\/title>/)
+        .replace(/&amp;/g, "&")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'");
+      return {
+        id: pick(/<yt:videoId>(.*?)<\/yt:videoId>/),
+        title,
+        date: pick(/<published>(.*?)<\/published>/).slice(0, 10),
+        kind: /\/shorts\//.test(pick(/<link rel="alternate" href="(.*?)"/)) ? "short" : "video",
+      } satisfies Video;
+    });
+  } catch {
+    return [];
+  }
+}
+
+// Dati della pagina: ricalcolati ogni ora (data corrente + feed)
+export async function getLabData() {
+  "use cache";
+  cacheLife("hours");
+
+  const now = Date.now();
+  const upcoming = schedule
+    .filter((l) => new Date(l.date).getTime() + (l.durationMin ?? 120) * 60_000 > now)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  // I dati scritti a mano vincono su quelli del feed (es. per marcare una live)
+  const manual = new Map(videos.map((v) => [v.id, v]));
+  const all = [...videos, ...(await feed()).filter((v) => v.id && !manual.has(v.id))].sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
+
+  return {
+    upcoming,
+    lives: all.filter((v) => v.kind === "live"),
+    shorts: all.filter((v) => v.kind === "short"),
+    longs: all.filter((v) => v.kind === "video"),
+  };
+}
+
+// Link "aggiungi a Google Calendar" per una live
+export function calendarLink(l: Live) {
+  const start = new Date(l.date);
+  const end = new Date(start.getTime() + (l.durationMin ?? 120) * 60_000);
+  const fmt = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const p = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `Press Start Lab — ${l.title}`,
+    dates: `${fmt(start)}/${fmt(end)}`,
+    details: l.url ?? channelUrl,
+  });
+  return `https://calendar.google.com/calendar/render?${p}`;
+}

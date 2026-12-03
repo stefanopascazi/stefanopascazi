@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PhotoGrid } from "@/components/photo-grid";
-import { SeriesNav } from "@/components/series-nav";
+import { PhotoGrid } from "@/components/photography/photo-grid";
+import { SeriesNav } from "@/components/photography/series-nav";
 import { getSeries, isSeriesId, series } from "@/lib/photos";
 import { og } from "@/lib/seo";
 
@@ -10,7 +10,7 @@ export function generateStaticParams() {
   return Object.keys(series).map((serie) => ({ serie }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/serie/[serie]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/photography/serie/[serie]">): Promise<Metadata> {
   const { serie } = await params;
   if (!isSeriesId(serie)) return {};
   const cover = getSeries(serie)[0];
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/serie/[serie]">):
 }
 
 // params letti dentro <Suspense> (validazione instant navigation)
-export default function SeriesPage({ params }: PageProps<"/serie/[serie]">) {
+export default function SeriesPage({ params }: PageProps<"/photography/serie/[serie]">) {
   return (
     <Suspense fallback={<div className="min-h-[100svh]" />}>
       <SeriesContent params={params} />
@@ -34,7 +34,7 @@ export default function SeriesPage({ params }: PageProps<"/serie/[serie]">) {
   );
 }
 
-async function SeriesContent({ params }: Pick<PageProps<"/serie/[serie]">, "params">) {
+async function SeriesContent({ params }: Pick<PageProps<"/photography/serie/[serie]">, "params">) {
   const { serie } = await params;
   if (!isSeriesId(serie)) notFound();
   const items = getSeries(serie);
