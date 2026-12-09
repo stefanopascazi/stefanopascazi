@@ -16,7 +16,8 @@ export const games: Game[] = [
 type GameId = (typeof games)[number]["id"];
 
 // Live in programma. date in ISO con fuso: "2026-12-12T21:30:00+01:00"
-export type Live = { date: string; title: string; game: GameId; durationMin?: number; url?: string };
+// Quelle programmate su YouTube arrivano da sole: qui solo eventuali aggiunte manuali.
+export type Live = { date: string; title: string; game?: GameId; durationMin?: number; url?: string };
 export const schedule: Live[] = [
   // { date: "2026-12-12T21:30:00+01:00", title: "Ranked SF6: verso Master", game: "sf6", durationMin: 120 },
 ];
@@ -29,6 +30,15 @@ export const videos: Video[] = [
 ];
 
 export const gameName = (id?: string) => games.find((g) => g.id === id)?.short;
+
+// Gioco dedotto dal titolo YouTube (per le live programmate)
+const titleMatch: [RegExp, GameId][] = [
+  [/street fighter 6|\bsf6\b/i, "sf6"],
+  [/street fighter iv|\bsf ?4\b|\bsfiv\b/i, "sf4"],
+  [/king of fighters|\bkof\b/i, "kof"],
+  [/fatal fury|\bgarou\b/i, "ff"],
+];
+const guessGame = (title: string) => titleMatch.find(([re]) => re.test(title))?.[1];
 export const thumb = (v: Video) => `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
 export const watchUrl = (v: Video) =>
   v.kind === "short" ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`;
@@ -62,20 +72,43 @@ async function feed(kind: VideoKind): Promise<Video[]> {
   }
 }
 
+// Il feed RSS non distingue le live programmate: lo dice la pagina del video (isUpcoming + orario di inizio)
+async function scheduledStart(id: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://www.youtube.com/watch?v=${id}`, { headers: { "Accept-Language": "it" } });
+    if (!res.ok) return null;
+    const html = await res.text();
+    if (!html.includes('"isUpcoming":true')) return null;
+    return html.match(/"startTimestamp":"([^"]+)"/)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 // Dati della pagina: ricalcolati ogni ora (data corrente + feed)
 export async function getLabData() {
   "use cache";
   cacheLife("hours");
 
   const now = Date.now();
-  const upcoming = schedule
-    .filter((l) => new Date(l.date).getTime() + (l.durationMin ?? 120) * 60_000 > now)
-    .sort((a, b) => a.date.localeCompare(b.date));
-
   // I dati scritti a mano vincono su quelli del feed (es. per marcare una live)
   const manual = new Map(videos.map((v) => [v.id, v]));
   const fetched = (await Promise.all((Object.keys(playlists) as VideoKind[]).map(feed))).flat();
-  const all = [...videos, ...fetched.filter((v) => v.id && !manual.has(v.id))].sort((a, b) =>
+
+  // Le live programmate sono in cima al feed live: si controllano solo le ultime 5
+  const recentLives = fetched.filter((v) => v.kind === "live" && v.id).slice(0, 5);
+  const starts = await Promise.all(recentLives.map((v) => scheduledStart(v.id)));
+  const scheduled: Live[] = recentLives.flatMap((v, i) =>
+    starts[i] ? [{ date: starts[i], title: v.title, game: guessGame(v.title), url: watchUrl(v) }] : [],
+  );
+  const pending = new Set(recentLives.filter((_, i) => starts[i]).map((v) => v.id));
+
+  const upcoming = [...schedule, ...scheduled]
+    .filter((l) => new Date(l.date).getTime() + (l.durationMin ?? 120) * 60_000 > now)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  // Le live non ancora andate in onda stanno solo nel calendario
+  const all = [...videos, ...fetched.filter((v) => v.id && !manual.has(v.id) && !pending.has(v.id))].sort((a, b) =>
     b.date.localeCompare(a.date),
   );
 
