@@ -37,6 +37,7 @@ export default function DevLayout({ children }: LayoutProps<"/dev">) {
           brandClassName="font-mono text-lg tracking-tight"
           panelClassName="font-mono text-4xl leading-tight"
           nav={nav}
+          current="dev"
         />
         <main className="flex-1">{children}</main>
         <SiteFooter current="dev" />

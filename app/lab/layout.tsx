@@ -38,6 +38,7 @@ export default function LabLayout({ children }: LayoutProps<"/lab">) {
           brandClassName="font-display text-2xl uppercase tracking-wide"
           panelClassName="font-display text-6xl uppercase leading-none"
           nav={nav}
+          current="lab"
         />
         <main className="flex-1">{children}</main>
         <SiteFooter current="lab" />

@@ -1,9 +1,9 @@
 // Contenuti di pressstartlab.<dominio>: calendario live, video e giochi.
 import { cacheLife } from "next/cache";
 
-// ID canale YouTube (inizia con "UC..."): se impostato, gli ultimi video arrivano da soli dal feed RSS.
+// ID canale YouTube (inizia con "UC..."): se impostato, video, short e live arrivano da soli dai feed RSS.
 // Lo trovi in YouTube Studio → Impostazioni → Canale → Impostazioni avanzate.
-export const youtubeChannelId = "";
+export const youtubeChannelId = "UCuO830DufERsJUyreiCWKHg";
 export const channelUrl = "https://www.youtube.com/@press-startlab";
 
 export type Game = { id: string; name: string; short: string };
@@ -33,11 +33,15 @@ export const thumb = (v: Video) => `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg
 export const watchUrl = (v: Video) =>
   v.kind === "short" ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`;
 
-// Ultimi video dal feed RSS del canale (gli short si riconoscono dal link /shorts/)
-async function feed(): Promise<Video[]> {
+// Playlist automatiche del canale: UC… → UULF… (video), UUSH… (short), UULV… (live passate)
+const playlists: Record<VideoKind, string> = { video: "UULF", short: "UUSH", live: "UULV" };
+
+// Ultimi 15 elementi di una playlist dal feed RSS pubblico (nessuna chiave richiesta)
+async function feed(kind: VideoKind): Promise<Video[]> {
   if (!youtubeChannelId) return [];
   try {
-    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${youtubeChannelId}`);
+    const id = playlists[kind] + youtubeChannelId.slice(2);
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${id}`);
     if (!res.ok) return [];
     const xml = await res.text();
     return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => {
@@ -50,7 +54,7 @@ async function feed(): Promise<Video[]> {
         id: pick(/<yt:videoId>(.*?)<\/yt:videoId>/),
         title,
         date: pick(/<published>(.*?)<\/published>/).slice(0, 10),
-        kind: /\/shorts\//.test(pick(/<link rel="alternate" href="(.*?)"/)) ? "short" : "video",
+        kind,
       } satisfies Video;
     });
   } catch {
@@ -70,7 +74,8 @@ export async function getLabData() {
 
   // I dati scritti a mano vincono su quelli del feed (es. per marcare una live)
   const manual = new Map(videos.map((v) => [v.id, v]));
-  const all = [...videos, ...(await feed()).filter((v) => v.id && !manual.has(v.id))].sort((a, b) =>
+  const fetched = (await Promise.all((Object.keys(playlists) as VideoKind[]).map(feed))).flat();
+  const all = [...videos, ...fetched.filter((v) => v.id && !manual.has(v.id))].sort((a, b) =>
     b.date.localeCompare(a.date),
   );
 

@@ -33,10 +33,10 @@ export default function DevHome() {
       {/* Progetti */}
       <section id="progetti" className="mx-auto max-w-[1600px] scroll-mt-20 px-5 sm:px-10">
         <h2 className="border-t border-line pt-6 font-mono text-sm text-muted">{"// progetti"}</h2>
-        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
           {projects.map((p) => (
             <article key={p.slug} className="flex flex-col border border-line p-6 transition-colors hover:border-accent/60">
-              <h3 className="font-mono text-2xl font-semibold">{p.name}</h3>
+              <h3 className="font-mono text-2xl font-semibold break-words">{p.name}</h3>
               <p className="mt-1 text-accent">{p.tagline}</p>
               <p className="mt-4 text-sm leading-relaxed text-foreground/80">{p.summary}</p>
               <ul className="mt-5 space-y-2 text-sm text-foreground/75">

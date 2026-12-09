@@ -43,7 +43,7 @@ export default function PhotographyLayout({ children, modal }: LayoutProps<"/pho
     <html lang="it" data-site="photography" className={`${fontVars} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         {/* Velo quasi trasparente + blur leggero: nome e menu restano leggibili sopra le foto */}
-        <SiteHeader brand={site.name} nav={nav} />
+        <SiteHeader brand="Photography" nav={nav} current="photography" />
         <main className="flex-1">{children}</main>
         {modal}
         <SiteFooter current="photography" note="tutte le fotografie sono opere originali" />
