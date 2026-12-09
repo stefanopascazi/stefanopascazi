@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { gameName, thumb, watchUrl, type Video } from "@/lib/lab";
+import { VideoLink } from "./video-link";
 
-// Griglia video YouTube: miniatura + titolo, apre su YouTube. Gli short sono verticali.
+// Griglia video YouTube: miniatura + titolo, apre il player in modale. Gli short sono verticali.
 export function VideoGrid({ items, empty }: { items: Video[]; empty: string }) {
   if (!items.length) return <p className="border border-dashed border-line p-6 text-sm text-muted">{empty}</p>;
   const vertical = items[0].kind === "short";
@@ -9,7 +10,7 @@ export function VideoGrid({ items, empty }: { items: Video[]; empty: string }) {
     <ul className={`grid gap-4 ${vertical ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
       {items.map((v) => (
         <li key={v.id}>
-          <a href={watchUrl(v)} className="group block">
+          <VideoLink id={v.id} href={watchUrl(v)} title={v.title} vertical={vertical} className="group block">
             <div className={`relative overflow-hidden border border-line ${vertical ? "aspect-[9/16]" : "aspect-video"}`}>
               <Image
                 src={thumb(v)}
@@ -27,7 +28,7 @@ export function VideoGrid({ items, empty }: { items: Video[]; empty: string }) {
               {new Date(v.date).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" })}
               {gameName(v.game) && ` · ${gameName(v.game)}`}
             </p>
-          </a>
+          </VideoLink>
         </li>
       ))}
     </ul>
